@@ -1,0 +1,49 @@
+---
+title: "Coding_Exercises"
+author: "Jenna Gardner"
+date: "2025-10-20"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+source("setup.R")
+library(dplyr)
+library(ggplot2)
+library(RColorBrewer)
+library(rstatix)
+```
+
+```{r}
+data("knz_bison")
+```
+
+```{r}
+#Create new column for age at obs. 
+knz_bison$age_at_obs <- (knz_bison$rec_year - knz_bison$animal_yob)
+summary(knz_bison$age_at_obs)
+```
+
+```{r}
+#Function to filter dataset by weight threshold
+weight_filter<-function(knz_bison, x) {
+  knz_bison%>%
+    filter(animal_weight>x)
+}
+
+NineHundred_filter<- weight_filter(knz_bison, 900)
+```
+
+```{r}
+#Create a boxplot for weight distribution
+ggplot(data=knz_bison, aes(x=animal_sex, y=animal_weight, fill=animal_sex)) + geom_boxplot() + labs(title= "Bison Weight Distribution by Sex", x="Sex", y="Bison Weight")+scale_fill_brewer(palette = "Dark2")
+```
+
+```{r}
+#T-test to see if weight is sig. different by sex
+knz_bison %>%
+  levene_test(animal_weight ~ animal_sex)
+
+knz_bison %>%
+  t_test(animal_weight ~ animal_sex, var.equal=FALSE, detailed=TRUE)
+```
+
